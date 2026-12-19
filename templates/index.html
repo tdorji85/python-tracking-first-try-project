@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Hand Tracking Drawing App</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg-color: #0f172a;
+            --text-color: #f8fafc;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            width: 100%;
+            padding: 2rem 0;
+            text-align: center;
+            background: linear-gradient(to right, #1e293b, #0f172a);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p {
+            margin-top: 0.5rem;
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+
+        .video-container {
+            position: relative;
+            background: #1e293b;
+            padding: 1rem;
+            border-radius: 1rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+            border: 1px solid #334155;
+            max-width: 90vw;
+            overflow: hidden;
+        }
+
+        .video-container img {
+            border-radius: 0.5rem;
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .instructions {
+            margin-top: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 1rem;
+            border: 1px solid #334155;
+            backdrop-filter: blur(10px);
+            max-width: 90vw;
+        }
+
+        .instruction-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+        }
+
+        .icon {
+            font-size: 2rem;
+        }
+        
+        .instruction-text h3 {
+            margin: 0 0 0.25rem 0;
+            color: #e2e8f0;
+            font-size: 1.1rem;
+        }
+        
+        .instruction-text p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #1e293b;
+            border-radius: 1rem;
+            border: 1px solid #334155;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            max-width: 90vw;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-blue { background: #3b82f6; }
+        .btn-green { background: #10b981; }
+        .btn-red { background: #ef4444; }
+        .btn-yellow { background: #f59e0b; color: #0f172a; }
+        .btn-clear { background: #475569; border: 1px solid #64748b; }
+        .btn-clear:hover { background: #64748b; }
+
+        @media (max-width: 768px) {
+            .instructions {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Air Canvas AI</h1>
+        <p>Draw shapes in the air with your fingers using computer vision</p>
+    </header>
+
+    <div class="video-container">
+        <!-- This img tag requests the MJPEG stream from Flask -->
+        <img src="{{ url_for('video_feed') }}" alt="Webcam Feed" id="video-feed" width="640" height="480">
+    </div>
+
+    <div class="toolbar">
+        <button class="btn btn-blue" onclick="setColor(0)">Blue</button>
+        <button class="btn btn-green" onclick="setColor(1)">Green</button>
+        <button class="btn btn-red" onclick="setColor(2)">Red</button>
+        <button class="btn btn-yellow" onclick="setColor(3)">Yellow</button>
+        <button class="btn btn-clear" onclick="clearCanvas()">Clear Canvas</button>
+    </div>
+
+    <div class="instructions">
+        <div class="instruction-item">
+            <div class="icon">👆</div>
+            <div class="instruction-text">
+                <h3>Draw</h3>
+                <p>Raise only your index finger to draw</p>
+            </div>
+        </div>
+        <div class="instruction-item">
+            <div class="icon">✌️</div>
+            <div class="instruction-text">
+                <h3>Pause</h3>
+                <p>Raise index & middle fingers to pause drawing</p>
+            </div>
+        </div>
+        <div class="instruction-item">
+            <div class="icon">✊</div>
+            <div class="instruction-text">
+                <h3>Clear</h3>
+                <p>Make a closed fist to clear the canvas</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setColor(index) {
+            fetch(`/set_color/${index}`, { method: 'POST' })
+                .catch(err => console.error('Error setting color:', err));
+        }
+
+        function clearCanvas() {
+            fetch('/clear_canvas', { method: 'POST' })
+                .catch(err => console.error('Error clearing canvas:', err));
+        }
+    </script>
+</body>
+</html>
